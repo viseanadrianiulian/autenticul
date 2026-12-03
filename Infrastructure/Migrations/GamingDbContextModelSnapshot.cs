@@ -30,7 +30,10 @@ namespace Autenticul.Gaming.Persistence.Migrations
 
                     b.Property<string>("Author")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasDefaultValue("");
 
                     b.Property<Guid>("CategoryId")
                         .HasColumnType("uniqueidentifier");
@@ -51,7 +54,13 @@ namespace Autenticul.Gaming.Persistence.Migrations
 
                     b.Property<string>("ImagePath")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasDefaultValue("");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("bit");
 
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("nvarchar(max)");
@@ -59,13 +68,29 @@ namespace Autenticul.Gaming.Persistence.Migrations
                     b.Property<DateTime?>("LastModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("PublishedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ReadingMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReviewedBy")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasDefaultValue("");
+
                     b.Property<string>("Slug")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
 
-                    b.Property<string>("Summary")
+                    b.Property<string>("Sources")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(max)")
+                        .HasDefaultValue("");
 
                     b.Property<string>("Tags")
                         .IsRequired()
@@ -73,56 +98,25 @@ namespace Autenticul.Gaming.Persistence.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("ViewCount")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasFilter("[Slug] <> ''");
+
+                    b.HasIndex("IsPublished", "ViewCount");
+
+                    b.HasIndex("IsPublished", "CategoryId", "PublishedDate");
+
                     b.ToTable("Articles");
-                });
-
-            modelBuilder.Entity("Autenticul.Gaming.Domain.Entities.Bet", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Choice")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("EventId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("IsFinished")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsWon")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("LastModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EventId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Bets");
                 });
 
             modelBuilder.Entity("Autenticul.Gaming.Domain.Entities.Category", b =>
@@ -131,11 +125,35 @@ namespace Autenticul.Gaming.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("");
+
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
 
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("nvarchar(max)");
@@ -145,202 +163,129 @@ namespace Autenticul.Gaming.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasDefaultValue("");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasFilter("[Slug] <> ''");
 
                     b.ToTable("Categories");
-                });
 
-            modelBuilder.Entity("Autenticul.Gaming.Domain.Entities.Event", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("BetsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Choice1")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Choice2")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Choice3")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CorrectChoice")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("LastModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Events");
-                });
-
-            modelBuilder.Entity("Autenticul.Gaming.Domain.Entities.Prize", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("LastModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Month")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Value")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Prizes");
-                });
-
-            modelBuilder.Entity("Autenticul.Gaming.Domain.Entities.Streamer", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Category")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FacebookName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FacebookUrl")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ImageName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("InstagramName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("InstagramUrl")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Interests")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("LastModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Password")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TiktokName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TiktokUrl")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TwitchChannel")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("TwitchUrl")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UserName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UsualHours")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("YoutubeChannel1")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("YoutubeChannel1Url")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("YoutubeChannel2")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("YoutubeChannel2Url")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Streamers");
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("8b1d2c3e-0001-4a5b-9c6d-000000000001"),
+                            Color = "",
+                            CreatedBy = "seed",
+                            CreatedDate = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Pentru tine, familia ta și banii voștri. Ghiduri scrise din experiență, verificate, cu surse.",
+                            Icon = "",
+                            IsActive = true,
+                            Name = "Dezvoltare",
+                            Slug = "dezvoltare",
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("8b1d2c3e-0002-4a5b-9c6d-000000000002"),
+                            Color = "",
+                            CreatedBy = "seed",
+                            CreatedDate = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Firme verificate după criterii publice.",
+                            Icon = "",
+                            IsActive = false,
+                            Name = "Recomandări Firme",
+                            Slug = "firme",
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = new Guid("8b1d2c3e-0101-4a5b-9c6d-000000000101"),
+                            Color = "rose",
+                            CreatedBy = "seed",
+                            CreatedDate = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Sarcina, nașterea și primii 2 ani, din perspectiva mamei.",
+                            Icon = "heart",
+                            IsActive = true,
+                            Name = "Mama și Bebe",
+                            ParentId = new Guid("8b1d2c3e-0001-4a5b-9c6d-000000000001"),
+                            Slug = "mama-si-bebe",
+                            SortOrder = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("8b1d2c3e-0102-4a5b-9c6d-000000000102"),
+                            Color = "blue",
+                            CreatedBy = "seed",
+                            CreatedDate = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Amândoi părinții, cuplul și legătura cu copilul.",
+                            Icon = "people",
+                            IsActive = true,
+                            Name = "Părinți buni",
+                            ParentId = new Guid("8b1d2c3e-0001-4a5b-9c6d-000000000001"),
+                            Slug = "parinti-buni",
+                            SortOrder = 2
+                        },
+                        new
+                        {
+                            Id = new Guid("8b1d2c3e-0103-4a5b-9c6d-000000000103"),
+                            Color = "amber",
+                            CreatedBy = "seed",
+                            CreatedDate = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Banii explicați pe înțelesul copiilor, pe vârste.",
+                            Icon = "coin",
+                            IsActive = true,
+                            Name = "Educație financiară copii",
+                            ParentId = new Guid("8b1d2c3e-0001-4a5b-9c6d-000000000001"),
+                            Slug = "educatie-financiara-copii",
+                            SortOrder = 3
+                        },
+                        new
+                        {
+                            Id = new Guid("8b1d2c3e-0104-4a5b-9c6d-000000000104"),
+                            Color = "green",
+                            CreatedBy = "seed",
+                            CreatedDate = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Buget, economii, datorii și primii pași spre investiții.",
+                            Icon = "chart",
+                            IsActive = true,
+                            Name = "Educație financiară adulți",
+                            ParentId = new Guid("8b1d2c3e-0001-4a5b-9c6d-000000000001"),
+                            Slug = "educatie-financiara-adulti",
+                            SortOrder = 4
+                        },
+                        new
+                        {
+                            Id = new Guid("8b1d2c3e-0105-4a5b-9c6d-000000000105"),
+                            Color = "violet",
+                            CreatedBy = "seed",
+                            CreatedDate = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Obiceiuri, emoții, odihnă și relații sănătoase.",
+                            Icon = "balance",
+                            IsActive = true,
+                            Name = "Un om echilibrat",
+                            ParentId = new Guid("8b1d2c3e-0001-4a5b-9c6d-000000000001"),
+                            Slug = "un-om-echilibrat",
+                            SortOrder = 5
+                        });
                 });
 
             modelBuilder.Entity("Autenticul.Gaming.Domain.Entities.User", b =>
@@ -357,7 +302,13 @@ namespace Autenticul.Gaming.Persistence.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("IsAdmin")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("nvarchar(max)");
@@ -365,19 +316,14 @@ namespace Autenticul.Gaming.Persistence.Migrations
                     b.Property<DateTime?>("LastModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("LoginCounter")
-                        .HasColumnType("int");
-
                     b.Property<string>("Password")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<decimal>("Score")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<string>("UserName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -387,41 +333,29 @@ namespace Autenticul.Gaming.Persistence.Migrations
             modelBuilder.Entity("Autenticul.Gaming.Domain.Entities.Article", b =>
                 {
                     b.HasOne("Autenticul.Gaming.Domain.Entities.Category", "Category")
-                        .WithMany()
+                        .WithMany("Articles")
                         .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Category");
                 });
 
-            modelBuilder.Entity("Autenticul.Gaming.Domain.Entities.Bet", b =>
+            modelBuilder.Entity("Autenticul.Gaming.Domain.Entities.Category", b =>
                 {
-                    b.HasOne("Autenticul.Gaming.Domain.Entities.Event", "Event")
-                        .WithMany("Bets")
-                        .HasForeignKey("EventId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.HasOne("Autenticul.Gaming.Domain.Entities.Category", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Autenticul.Gaming.Domain.Entities.User", "User")
-                        .WithMany("Bets")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Event");
-
-                    b.Navigation("User");
+                    b.Navigation("Parent");
                 });
 
-            modelBuilder.Entity("Autenticul.Gaming.Domain.Entities.Event", b =>
+            modelBuilder.Entity("Autenticul.Gaming.Domain.Entities.Category", b =>
                 {
-                    b.Navigation("Bets");
-                });
+                    b.Navigation("Articles");
 
-            modelBuilder.Entity("Autenticul.Gaming.Domain.Entities.User", b =>
-                {
-                    b.Navigation("Bets");
+                    b.Navigation("Children");
                 });
 #pragma warning restore 612, 618
         }

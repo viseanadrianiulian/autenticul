@@ -5,11 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace Autenticul.Gaming.Persistence
 {
@@ -17,8 +13,22 @@ namespace Autenticul.Gaming.Persistence
     {
         public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddDbContext<GamingDbContext>(options =>
-                options.UseSqlServer(configuration.GetConnectionString("GamingConnectionString")));
+            // Secretele nu stau în git: vin din user-secrets (local) sau variabile de mediu (server).
+            var connectionString = configuration.GetConnectionString("GamingConnectionString");
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException(
+                    "Lipsește ConnectionStrings:GamingConnectionString. Setează-l cu dotnet user-secrets sau ca variabilă de mediu.");
+            }
+
+            var jwtKey = configuration["Jwt:Key"];
+            if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+            {
+                throw new InvalidOperationException(
+                    "Lipsește Jwt:Key sau are sub 32 de octeți. Setează-l cu dotnet user-secrets sau ca variabilă de mediu.");
+            }
+
+            services.AddDbContext<GamingDbContext>(options => options.UseSqlServer(connectionString));
 
             services.AddAuthentication(options =>
             {
@@ -32,20 +42,15 @@ namespace Autenticul.Gaming.Persistence
                     ValidateAudience = true,
                     ValidateIssuerSigningKey = true,
                     ValidateLifetime = true,
-                    ClockSkew = TimeSpan.Zero,
+                    ClockSkew = TimeSpan.FromMinutes(1),
                     ValidIssuer = configuration["Jwt:Issuer"],
                     ValidAudience = configuration["Jwt:Audience"],
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!))
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
                 };
             });
 
             services.AddScoped(typeof(IAsyncRepository<>), typeof(BaseRepository<>));
-
             services.AddScoped<IUserRepository, UserRepository>();
-            services.AddScoped<IEventRepository, EventRepository>();
-            services.AddScoped<IBetRepository, BetRepository>();
-            services.AddScoped<IPrizeRepository, PrizeRepository>();
-            services.AddScoped<IStreamerRepository, StreamerRepository>();
             services.AddScoped<IArticleRepository, ArticleRepository>();
             services.AddScoped<ICategoryRepository, CategoryRepository>();
             return services;

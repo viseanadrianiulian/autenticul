@@ -14,12 +14,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Configurations\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Application\Autenticul.Gaming.Application.csproj" />
     <ProjectReference Include="..\Domain\Autenticul.Gaming.Domain.csproj" />
   </ItemGroup>
 
 </Project>
+
