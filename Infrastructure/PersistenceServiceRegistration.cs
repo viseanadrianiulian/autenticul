@@ -22,6 +22,16 @@ namespace Autenticul.Gaming.Persistence
             }
 
             var jwtKey = configuration["Jwt:Key"];
+            var isDevelopment = string.Equals(
+                configuration["ASPNETCORE_ENVIRONMENT"] ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
+                "Development", StringComparison.OrdinalIgnoreCase);
+            if ((string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32) && isDevelopment)
+            {
+                // Doar local: o cheie aleatorie la fiecare pornire. Sesiunile de admin expiră la repornirea API-ului.
+                jwtKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(64));
+                configuration["Jwt:Key"] = jwtKey;
+                Console.WriteLine("Atenție: Jwt:Key lipsește; folosesc o cheie temporară, doar pentru dezvoltare.");
+            }
             if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
             {
                 throw new InvalidOperationException(
