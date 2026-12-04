@@ -9,12 +9,16 @@ namespace Autenticul.Gaming.Persistence.Repositories
         public ArticleRepository(GamingDbContext dbContext) : base(dbContext) { }
 
         public async Task<(List<Article> Items, int Total)> GetPublishedAsync(
-            IReadOnlyCollection<Guid> categoryIds, ArticleSort sort, int skip, int take)
+            IReadOnlyCollection<Guid> categoryIds, ArticleSort sort, int skip, int take, string? tag = null)
         {
             var query = _dbContext.Articles.AsNoTracking().Where(a => a.IsPublished);
             if (categoryIds.Count > 0)
             {
                 query = query.Where(a => categoryIds.Contains(a.CategoryId));
+            }
+            if (tag != null)
+            {
+                query = query.Where(a => a.Tags.Contains(tag));
             }
 
             var total = await query.CountAsync();

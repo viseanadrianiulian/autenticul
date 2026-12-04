@@ -29,9 +29,10 @@ namespace Autenticul.Gaming.Api.Controllers
         public Task<PagedResult<ArticleSummaryDto>> GetArticles(
             [FromQuery] string? category,
             [FromQuery] string? sort,
+            [FromQuery] string? tag,
             [FromQuery] int skip = 0,
             [FromQuery] int take = 10) =>
-            _mediator.Send(new GetArticlesQuery { Category = category, Sort = sort, Skip = skip, Take = take });
+            _mediator.Send(new GetArticlesQuery { Category = category, Sort = sort, Tag = tag, Skip = skip, Take = take });
 
         [HttpGet("articles/{slug}")]
         public Task<ArticleDto> GetArticle(string slug) =>

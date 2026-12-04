@@ -11,7 +11,7 @@ namespace Autenticul.Gaming.Application.Contracts.Persistence
     public interface IArticleRepository : IAsyncRepository<Article>
     {
         /// <summary>Articole publicate din subcategoriile date (toate, dacă lista e goală), cu subcategoria inclusă.</summary>
-        Task<(List<Article> Items, int Total)> GetPublishedAsync(IReadOnlyCollection<Guid> categoryIds, ArticleSort sort, int skip, int take);
+        Task<(List<Article> Items, int Total)> GetPublishedAsync(IReadOnlyCollection<Guid> categoryIds, ArticleSort sort, int skip, int take, string? tag = null);
 
         /// <summary>Articol publicat după slug, cu subcategoria și categoria părinte incluse.</summary>
         Task<Article?> GetPublishedBySlugAsync(string slug);

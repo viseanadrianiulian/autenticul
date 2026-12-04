@@ -123,15 +123,22 @@ $pub.isPublished = $false
 $r = Invoke-Api PUT "/api/blog/admin/articles/$draftId" $pub $token
 Check 'retragere la ciornă: dispare public' ($r.Status -eq 200 -and (Invoke-Api GET "/api/blog/articles/$slug").Status -eq 404)
 Check 'contor citiri pe ciornă: 404' ((Invoke-Api POST "/api/blog/articles/$draftId/view").Status -eq 404)
+$r = Invoke-Api GET '/api/blog/admin/articles' -Token $token
+Check 'listă admin include ciornele' ($r.Status -eq 200 -and @($r.Data | Where-Object { -not $_.isPublished }).Count -ge 1)
 $pub.isPublished = $true
 $r = Invoke-Api PUT "/api/blog/admin/articles/$draftId" $pub $token
 Check 'republicare păstrează prima dată' ($r.Data.publishedDate -eq $firstPublished)
 
-$r = Invoke-Api GET '/api/blog/admin/articles' -Token $token
-Check 'listă admin include ciornele' ($r.Status -eq 200 -and @($r.Data | Where-Object { -not $_.isPublished }).Count -ge 1)
 Check 'articol admin după Id' ((Invoke-Api GET "/api/blog/admin/articles/$draftId" -Token $token).Status -eq 200)
 Check 'articol admin inexistent: 404' ((Invoke-Api GET ("/api/blog/admin/articles/" + [guid]::NewGuid()) -Token $token).Status -eq 404)
 Check 'PUT pe Id inexistent: 404' ((Invoke-Api PUT ("/api/blog/admin/articles/" + [guid]::NewGuid()) $pub $token).Status -eq 404)
+
+Check 'filtru după etichetă necunoscută: 0' ((Invoke-Api GET '/api/blog/articles?category=mama-si-bebe&tag=nu-exista-eticheta').Data.total -eq 0)
+
+# Curățenie: articolele de test nu rămân în baza locală (doar LocalDB, niciodată pe un server).
+if (Get-Command sqlcmd -ErrorAction SilentlyContinue) {
+    sqlcmd -S '(localdb)\MSSQLLocalDB' -E -d AutenticulDev -b -I -Q "DELETE FROM Articles WHERE Title LIKE N'Test API %'" | Out-Null
+}
 
 Write-Host ""
 Write-Host "Trecute: $script:passes, picate: $script:failures"

@@ -12,6 +12,8 @@ namespace Autenticul.Gaming.Application.Features.Blog.Queries
     {
         public string? Category { get; set; }
         public string? Sort { get; set; }
+        /// <summary>Doar articolele cu eticheta asta (ex: „Trimestrul 2”). Gol = toate.</summary>
+        public string? Tag { get; set; }
         public int Skip { get; set; }
         public int Take { get; set; } = 10;
     }
@@ -74,7 +76,8 @@ namespace Autenticul.Gaming.Application.Features.Blog.Queries
                 : ArticleSort.Recent;
 
             var (items, total) = await _articles.GetPublishedAsync(
-                ids, sort, Math.Max(0, request.Skip), Math.Clamp(request.Take, 1, MaxTake));
+                ids, sort, Math.Max(0, request.Skip), Math.Clamp(request.Take, 1, MaxTake),
+                string.IsNullOrWhiteSpace(request.Tag) ? null : request.Tag.Trim());
 
             return new PagedResult<ArticleSummaryDto>
             {
