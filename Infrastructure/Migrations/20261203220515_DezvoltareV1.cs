@@ -326,7 +326,8 @@ UPDATE Articles SET Tags = N'[]' WHERE Tags IS NULL OR ISJSON(Tags) = 0;
 
 DECLARE @Old TABLE (Id uniqueidentifier PRIMARY KEY, Name nvarchar(100));
 INSERT INTO @Old (Id, Name)
-SELECT Id, LOWER(LTRIM(RTRIM(Name))) FROM Categories WHERE ParentId IS NULL AND Slug = '';
+-- Numele vechi erau scrise și cu spații („Inainte de sarcina”, „Nou nascut”): spațiile devin cratime.
+SELECT Id, REPLACE(LOWER(LTRIM(RTRIM(Name))), N' ', N'-') FROM Categories WHERE ParentId IS NULL AND Slug = '';
 
 -- 1. Articolele din etapele Mama și Bebe.
 UPDATE a SET
