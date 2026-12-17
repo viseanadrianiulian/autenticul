@@ -1,76 +1,48 @@
-﻿using Autenticul.Gaming.Api.Utility;
-using Autenticul.Gaming.Application.Contracts.Persistence;
-using Autenticul.Gaming.Application.Features.Blog.Articles.Commands.CreateArticle;
-using Autenticul.Gaming.Application.Features.Blog.Articles.Commands.UpdateArticle;
-using Autenticul.Gaming.Application.Features.Blog.Articles.Queries.GetArticlesInCategoryName;
-using Autenticul.Gaming.Application.Features.Blog.Articles.Queries.GetCategories;
-using Autenticul.Gaming.Application.Features.Blog.Articles.Queries.GetSingleArticle;
+﻿using Autenticul.Gaming.Application.Features.Blog;
+using Autenticul.Gaming.Application.Features.Blog.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Autenticul.Gaming.Api.Controllers
 {
+    /// <summary>Endpoint-urile publice ale zonei de conținut.</summary>
     [ApiController]
-    [Route("api/[controller]")]
-    public class BlogController : ControllerUpgraded
+    [Route("api/blog")]
+    public class BlogController : ControllerBase
     {
         private readonly IMediator _mediator;
 
-        public BlogController(IUserRepository userRepository, ILogger<ControllerUpgraded> logger, IMediator mediator) : base(userRepository, logger)
+        public BlogController(IMediator mediator)
         {
             _mediator = mediator;
         }
 
+        [HttpGet("categories")]
+        public Task<List<CategoryDto>> GetCategories() =>
+            _mediator.Send(new GetCategoriesQuery());
 
-        // Get all articles in a category (ex: mama-si-bebe, dezvoltare-personala)
-        [HttpGet("articles/{category}")]
-        public async Task<IActionResult> GetArticles(string category)
+        [HttpGet("categories/{slug}")]
+        public Task<CategoryDto> GetCategory(string slug, [FromQuery] int top = 2) =>
+            _mediator.Send(new GetCategoryBySlugQuery { Slug = slug, TopPerChild = top });
+
+        [HttpGet("articles")]
+        public Task<PagedResult<ArticleSummaryDto>> GetArticles(
+            [FromQuery] string? category,
+            [FromQuery] string? sort,
+            [FromQuery] string? tag,
+            [FromQuery] int skip = 0,
+            [FromQuery] int take = 10) =>
+            _mediator.Send(new GetArticlesQuery { Category = category, Sort = sort, Tag = tag, Skip = skip, Take = take });
+
+        [HttpGet("articles/{slug}")]
+        public Task<ArticleDto> GetArticle(string slug) =>
+            _mediator.Send(new GetArticleBySlugQuery { Slug = slug });
+
+        [HttpPost("articles/{id:guid}/view")]
+        public async Task<IActionResult> RegisterView(Guid id)
         {
-            var response = await _mediator.Send(new GetArticlesInCategoryNameQuery { CategoryName = category });
-            return Ok(response);
-        }
-
-        // Get all categories
-        [HttpGet("categories/all")]
-        public async Task<IActionResult> GetCategories()
-        {
-            var response = await _mediator.Send(new GetCategoriesQuery());
-            return Ok(response);
-        }
-
-        // Get single article by slug (SEO-friendly)
-        [HttpGet("articles/single/{slug}")]
-        public async Task<IActionResult> GetSingleArticle(string slug)
-        {
-            var response = await _mediator.Send(new GetSingleArticleQuery { Slug = slug });
-            if (response == null)
-                return NotFound($"Article with slug '{slug}' not found.");
-
-            response.IsAdmin = await GetIsAdminState();
-
-            return Ok(response);
-        }
-
-        // Create new article (admin only)
-        [HttpPost("articles/create")]
-        public async Task<IActionResult> CreateArticle([FromBody] CreateArticleCommand article)
-        {
-            if (article == null)
-                return BadRequest("Article cannot be null.");
-
-            var response = await _mediator.Send(article);
-            return Ok(response);
-        }
-
-        // Update article (admin only)
-        [HttpPost("articles/update")]
-        public async Task<IActionResult> UpdateArticle([FromBody] UpdateArticleCommand article)
-        {
-            if (article == null)
-                return BadRequest("Article cannot be null.");
-
-            var response = await _mediator.Send(article);
-            return Ok(response);
+            await _mediator.Send(new RegisterArticleViewCommand { Id = id });
+            return NoContent();
         }
     }
 }
