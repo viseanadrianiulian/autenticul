@@ -1,15 +1,13 @@
-﻿using Autenticul.Gaming.Application.Features.Blog.Articles.Commands.CreateArticle;
-using Autenticul.Gaming.Application.Features.Blog.Articles.Queries.GetArticlesInCategoryName;
-using Autenticul.Gaming.Application.Features.Blog.Articles.Queries.GetCategories;
-using Autenticul.Gaming.Application.Features.Blog.Articles.Queries.GetSingleArticle;
-using Autenticul.Gaming.Application.Responses;
+﻿using Autenticul.Gaming.Application.Features.Blog;
+using Autenticul.Gaming.Application.Features.Blog.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Autenticul.Gaming.Api.Controllers
 {
+    /// <summary>Endpoint-urile publice ale zonei de conținut.</summary>
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/blog")]
     public class BlogController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -19,38 +17,32 @@ namespace Autenticul.Gaming.Api.Controllers
             _mediator = mediator;
         }
 
-        [HttpGet("articles/{category}")]
-        public async Task<IActionResult> GetArticles(string category)
+        [HttpGet("categories")]
+        public Task<List<CategoryDto>> GetCategories() =>
+            _mediator.Send(new GetCategoriesQuery());
+
+        [HttpGet("categories/{slug}")]
+        public Task<CategoryDto> GetCategory(string slug, [FromQuery] int top = 2) =>
+            _mediator.Send(new GetCategoryBySlugQuery { Slug = slug, TopPerChild = top });
+
+        [HttpGet("articles")]
+        public Task<PagedResult<ArticleSummaryDto>> GetArticles(
+            [FromQuery] string? category,
+            [FromQuery] string? sort,
+            [FromQuery] string? tag,
+            [FromQuery] int skip = 0,
+            [FromQuery] int take = 10) =>
+            _mediator.Send(new GetArticlesQuery { Category = category, Sort = sort, Tag = tag, Skip = skip, Take = take });
+
+        [HttpGet("articles/{slug}")]
+        public Task<ArticleDto> GetArticle(string slug) =>
+            _mediator.Send(new GetArticleBySlugQuery { Slug = slug });
+
+        [HttpPost("articles/{id:guid}/view")]
+        public async Task<IActionResult> RegisterView(Guid id)
         {
-            var response = await _mediator.Send(new GetArticlesInCategoryNameQuery { CategoryName = category });
-
-            return Ok(response);
-        }
-
-        [HttpGet("categories/all")]
-        public async Task<IActionResult> GetCategories()
-        {
-            var response = await _mediator.Send(new GetCategoriesQuery());
-            return Ok(response);
-        }
-
-        [HttpGet("articles/single/{title}")]
-        public async Task<IActionResult> GetSingleArticle(string title)
-        {
-            var response = await _mediator.Send(new GetSingleArticleQuery() { Title = title });
-            return Ok(response);
-        }
-
-        [HttpPost("articles/create")]
-        public async Task<IActionResult> CreateArticle([FromBody] CreateArticleCommand article)
-        {
-            if (article == null)
-            {
-                return BadRequest("Articolul nu poate fi nul.");
-            }
-            var response = await _mediator.Send(article);
-
-            return Ok(response);
+            await _mediator.Send(new RegisterArticleViewCommand { Id = id });
+            return NoContent();
         }
     }
 }

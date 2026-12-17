@@ -1,57 +1,40 @@
 ﻿using Autenticul.Gaming.Application.Contracts.Persistence;
-using AutoMapper;
 using MediatR;
-using Microsoft.AspNetCore.Identity;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace Autenticul.Gaming.Application.Features.Users.Commands.Login
 {
     public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, LoginUserCommandResponse>
     {
         private readonly IUserRepository _userRepository;
-        private readonly IMapper _mapper;
 
-        public LoginUserCommandHandler(IUserRepository userRepository, IMapper mapper)
+        public LoginUserCommandHandler(IUserRepository userRepository)
         {
-            this._userRepository = userRepository;
-            this._mapper = mapper;
+            _userRepository = userRepository;
         }
 
         public async Task<LoginUserCommandResponse> Handle(LoginUserCommand command, CancellationToken cancellationToken)
         {
             var response = new LoginUserCommandResponse();
 
-            var userLogin = new UserDto() { Username = command.UserName, Password = command.Password };
-
-            response.JWTToken = await _userRepository.LoginUserAsync(userLogin);
-            if (String.IsNullOrWhiteSpace(response.JWTToken))
+            if (string.IsNullOrWhiteSpace(command.UserName) || string.IsNullOrWhiteSpace(command.Password))
             {
                 response.Success = false;
+                response.Message = "Completează numele de utilizator și parola.";
+                return response;
             }
-            else
-            {
-                response.ExpiresIn = DateTime.Now.AddHours(2);
-                if(userLogin.Username.StartsWith("s_"))
-                {
-                    response.IsStreamer = true;
-                }
-                else
-                {
-                    response.IsStreamer = false;
-                }
-                response.UserName = command.UserName;
 
-            }
-        
-            if (!response.Success)
+            var result = await _userRepository.LoginUserAsync(new UserDto { Username = command.UserName.Trim(), Password = command.Password });
+            if (result is null)
             {
-                response.Message = "Login credentials are incorrect.";
+                response.Success = false;
+                response.Message = "Numele de utilizator sau parola nu sunt corecte.";
+                return response;
             }
+
+            response.JwtToken = result.Value.Token;
+            response.ExpiresIn = DateTime.UtcNow.AddHours(2);
+            response.UserName = result.Value.User.UserName;
+            response.IsAdmin = result.Value.User.IsAdmin;
             return response;
         }
     }
